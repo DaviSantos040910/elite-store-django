@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Início - Loja Virtual{% endblock %}
+
+{% block content %}
+<!-- Elegant Hero Section -->
+<section class="hero-gradient text-white py-32 relative overflow-hidden">
+    <div class="absolute inset-0 bg-black/20"></div>
+    <div class="container mx-auto px-6 text-center relative z-10">
+        <div class="fade-in-up">
+            <h1 class="text-6xl md:text-7xl font-bold mb-6 heading-elegant text-white">
+                Élite Store
+            </h1>
+            <p class="text-xl md:text-2xl mb-8 text-gray-100 max-w-3xl mx-auto leading-relaxed">
+                Descubra uma coleção exclusiva de produtos premium, cuidadosamente selecionados para você
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center mt-12">
+                <a href="{% url 'produtos:product_list' %}" class="btn-elegant text-lg px-8 py-4">
+                    <i class="fas fa-gem mr-3"></i>Explorar Coleção
+                </a>
+                <a href="#categories" class="btn-secondary text-lg px-8 py-4 bg-white/10 backdrop-blur-sm border-white/20 text-white hover:bg-white/20">
+                    <i class="fas fa-arrow-down mr-3"></i>Ver Categorias
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Floating Elements -->
+    <div class="absolute top-20 left-10 w-20 h-20 bg-white/10 rounded-full float-animation"></div>
+    <div class="absolute bottom-20 right-10 w-16 h-16 bg-rose-500/20 rounded-full float-animation" style="animation-delay: 1s;"></div>
+    <div class="absolute top-1/2 right-20 w-12 h-12 bg-amber-500/20 rounded-full float-animation" style="animation-delay: 2s;"></div>
+</section>
+
+<!-- Elegant Categories Section -->
+<section id="categories" class="py-20 relative">
+    <div class="container mx-auto px-6">
+        <div class="text-center mb-16">
+            <h2 class="text-4xl md:text-5xl font-bold heading-elegant mb-6">Nossas Categorias</h2>
+            <p class="text-elegant text-xl max-w-2xl mx-auto">Explore nossa seleção cuidadosa de produtos premium em cada categoria</p>
+        </div>
+        
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+            <!-- Category: Roupas Femininas -->
+            <a href="{% url 'produtos:product_list' %}?category=roupas-femininas" class="group">
+                <div class="product-card p-8 text-center hover:scale-105 transition-all duration-400">
+                    <div class="w-16 h-16 mx-auto mb-4 gradient-rose rounded-full flex items-center justify-center">
+                        <i class="fas fa-female text-2xl text-white"></i>
+                    </div>
+                    <h3 class="font-semibold text-slate-800 text-sm">Roupas Femininas</h3>
+                </div>
+            </a>
+            
+            <!-- Category: Roupas Masculinas -->
+            <a href="{% url 'produtos:product_list' %}?category=roupas-masculinas" class="group">
+                <div class="product-card p-8 text-center hover:scale-105 transition-all duration-400">
+                    <div class="w-16 h-16 mx-auto mb-4 gradient-primary rounded-full flex items-center justify-center">
+                        <i class="fas fa-male text-2xl text-white"></i>
+                    </div>
+                    <h3 class="font-semibold text-slate-800 text-sm">Roupas Masculinas</h3>
+                </div>
+            </a>
+            
+            <!-- Category: Calçados -->
+            <a href="{% url 'produtos:product_list' %}?category=calcados" class="group">
+                <div class="product-card p-8 text-center hover:scale-105 transition-all duration-400">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-amber-500 rounded-full flex items-center justify-center">
+                        <i class="fas fa-shoe-prints text-2xl text-white"></i>
+                    </div>
+                    <h3 class="font-semibold text-slate-800 text-sm">Calçados</h3>
+                </div>
+            </a>
+            
+            <!-- Category: Acessórios -->
+            <a href="{% url 'produtos:product_list' %}?category=acessorios" class="group">
+                <div class="product-card p-8 text-center hover:scale-105 transition-all duration-400">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-purple-500 rounded-full flex items-center justify-center">
+                        <i class="fas fa-glasses text-2xl text-white"></i>
+                    </div>
+                    <h3 class="font-semibold text-slate-800 text-sm">Acessórios</h3>
+                </div>
+            </a>
+            
+            <!-- Category: Bolsas -->
+            <a href="{% url 'produtos:product_list' %}?category=bolsas" class="group">
+                <div class="product-card p-8 text-center hover:scale-105 transition-all duration-400">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-emerald-600 rounded-full flex items-center justify-center">
+                        <i class="fas fa-handbag text-2xl text-white"></i>
+                    </div>
+                    <h3 class="font-semibold text-slate-800 text-sm">Bolsas</h3>
+                </div>
+            </a>
+            
+            <!-- Category: Perfumes -->
+            <a href="{% url 'produtos:product_list' %}?category=perfumes" class="group">
+                <div class="product-card p-8 text-center hover:scale-105 transition-all duration-400">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-indigo-500 rounded-full flex items-center justify-center">
+                        <i class="fas fa-spray-can text-2xl text-white"></i>
+                    </div>
+                    <h3 class="font-semibold text-slate-800 text-sm">Perfumes</h3>
+                </div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Elegant Featured Products -->
+<section class="py-20 bg-gradient-to-br from-slate-50 to-gray-100">
+    <div class="container mx-auto px-6">
+        <div class="text-center mb-16">
+            <h2 class="text-4xl md:text-5xl font-bold heading-elegant mb-6">Produtos em Destaque</h2>
+            <p class="text-elegant text-xl max-w-2xl mx-auto">Descubra nossa seleção exclusiva de produtos premium, escolhidos especialmente para você</p>
+        </div>
+        
+        {% if featured_products %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                {% for product in featured_products %}
+                    <div class="product-card group">
+                        <div class="relative overflow-hidden">
+                            {% if product.image %}
+                                <img src="{{ product.image.url }}" alt="{{ product.name }}" 
+                                     class="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-500">
+                            {% else %}
+                                <div class="w-full h-64 bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center">
+                                    <i class="fas fa-gem text-slate-400 text-5xl"></i>
+                                </div>
+                            {% endif %}
+                            
+                            <!-- Elegant Favorite Button -->
+                            <button onclick="toggleFavorite({{ product.id }})" 
+                                    class="absolute top-4 right-4 w-10 h-10 glass rounded-full flex items-center justify-center hover:bg-white/20 transition-all duration-300 group">
+                                <i class="fas fa-heart text-white group-hover:text-rose-500 transition-colors duration-300"></i>
+                            </button>
+                            
+                            <!-- Overlay on Hover -->
+                            <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        </div>
+                        
+                        <div class="p-6">
+                            <h3 class="font-semibold text-slate-800 mb-2 text-lg">{{ product.name }}</h3>
+                            <p class="text-elegant text-sm mb-4 line-clamp-2">{{ product.description|truncatewords:12 }}</p>
+                            <div class="flex items-center justify-between">
+                                <span class="text-2xl font-bold gradient-text">R$ {{ product.price }}</span>
+                                <a href="{% url 'produtos:detail' product.slug %}" 
+                                   class="btn-elegant text-sm px-4 py-2">
+                                    <i class="fas fa-eye mr-2"></i>Ver Detalhes
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-12">
+                <i class="fas fa-box-open text-6xl text-gray-300 mb-4"></i>
+                <p class="text-gray-500 text-lg">Nenhum produto em destaque encontrado.</p>
+            </div>
+        {% endif %}
+        
+        <div class="text-center mt-8">
+            <a href="{% url 'produtos:product_list' %}" class="btn-primary">
+                Ver Todos os Produtos
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Elegant Features Section -->
+<section class="py-20 relative">
+    <div class="container mx-auto px-6">
+        <div class="text-center mb-16">
+            <h2 class="text-4xl md:text-5xl font-bold heading-elegant mb-6">Por que Escolher a Élite Store?</h2>
+            <p class="text-elegant text-xl max-w-2xl mx-auto">Oferecemos uma experiência de compra premium com serviços exclusivos</p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="product-card text-center p-8 group hover:scale-105 transition-all duration-400">
+                <div class="w-20 h-20 mx-auto mb-6 gradient-primary rounded-full flex items-center justify-center float-animation">
+                    <i class="fas fa-shipping-fast text-3xl text-white"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-slate-800 mb-4">Entrega Premium</h3>
+                <p class="text-elegant">Entrega expressa em 24h para produtos selecionados, com embalagem especial e rastreamento em tempo real</p>
+            </div>
+            
+            <div class="product-card text-center p-8 group hover:scale-105 transition-all duration-400">
+                <div class="w-20 h-20 mx-auto mb-6 gradient-rose rounded-full flex items-center justify-center float-animation" style="animation-delay: 0.5s;">
+                    <i class="fas fa-shield-alt text-3xl text-white"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-slate-800 mb-4">Segurança Total</h3>
+                <p class="text-elegant">Compra 100% segura com criptografia avançada, garantia de satisfação e política de devolução flexível</p>
+            </div>
+            
+            <div class="product-card text-center p-8 group hover:scale-105 transition-all duration-400">
+                <div class="w-20 h-20 mx-auto mb-6 bg-amber-500 rounded-full flex items-center justify-center float-animation" style="animation-delay: 1s;">
+                    <i class="fas fa-crown text-3xl text-white"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-slate-800 mb-4">Atendimento VIP</h3>
+                <p class="text-elegant">Suporte personalizado 24/7 com consultores especializados para uma experiência de compra única</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleFavorite(productId) {
+        fetch(`/toggle-favorito/${productId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const button = event.target.closest('button');
+                const icon = button.querySelector('i');
+                if (data.is_favorite) {
+                    icon.classList.remove('text-gray-400');
+                    icon.classList.add('text-red-500');
+                } else {
+                    icon.classList.remove('text-red-500');
+                    icon.classList.add('text-gray-400');
+                }
+                
+                // Show message
+                showMessage(data.message, 'success');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showMessage('Erro ao atualizar favorito', 'error');
+        });
+    }
+    
+    function showMessage(message, type) {
+        // Create and show a temporary message
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `fixed top-24 right-4 z-50 p-4 rounded-lg shadow-lg ${type === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`;
+        messageDiv.innerHTML = `<i class="fas fa-${type === 'success' ? 'check' : 'exclamation'}-circle mr-2"></i>${message}`;
+        document.body.appendChild(messageDiv);
+        
+        setTimeout(() => {
+            messageDiv.remove();
+        }, 3000);
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Meus Favoritos - Élite Store{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-12 mt-">
+    <!-- Elegant Favorites Header -->
+    <div class="text-center mb-16">
+        <h1 class="text-4xl md:text-5xl font-bold heading-elegant mb-6 text-slate-800">Lista de Desejos</h1>
+        <p class="text-slate-600 text-xl max-w-2xl mx-auto">Seus produtos favoritos salvos para comprar depois</p>
+    </div>
+
+    {% if favorites %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            {% for favorite in favorites %}
+                <div class="product-card group hover:scale-105 transition-all duration-300">
+                    <div class="relative overflow-hidden rounded-t-xl">
+                        <a href="{% url 'produtos:detail' favorite.product.slug %}">
+                            {% if favorite.product.image %}
+                                <img src="{{ favorite.product.image.url }}" alt="{{ favorite.product.name }}" 
+                                     class="w-full h-56 object-cover group-hover:scale-110 transition-transform duration-500">
+                            {% else %}
+                                <div class="w-full h-56 bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center">
+                                    <i class="fas fa-gem text-4xl text-slate-400"></i>
+                                </div>
+                            {% endif %}
+                        </a>
+                        
+                        <!-- Elegant Remove Favorite Button -->
+                        <button onclick="removeFavorite({{ favorite.id }})" 
+                                class="absolute top-3 right-3 w-10 h-10 glass rounded-full flex items-center justify-center shadow-lg hover:bg-red-50 transition-all duration-300 group/btn">
+                            <i class="fas fa-heart text-rose-500 group-hover/btn:text-rose-600 group-hover/btn:scale-110 transition-all duration-300"></i>
+                        </button>
+                        
+                        <!-- Premium Featured Badge -->
+                        {% if favorite.product.featured %}
+                            <div class="absolute top-3 left-3 bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-sm font-semibold border border-amber-200">
+                                <i class="fas fa-crown mr-1"></i>Premium
+                            </div>
+                        {% endif %}
+                        
+
+                    </div>
+                    
+                    <div class="p-4">
+                        <h3 class="font-semibold text-gray-800 mb-2 group-hover:text-blue-600 transition duration-200">
+                            <a href="{% url 'produtos:detail' favorite.product.slug %}">{{ favorite.product.name }}</a>
+                        </h3>
+                        <p class="text-gray-600 text-sm mb-3 line-clamp-2">{{ favorite.product.description|truncatewords:12 }}</p>
+                        
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs text-slate-600 bg-slate-100 px-2 py-1 rounded font-medium">{{ favorite.product.category.name }}</span>
+                            <span class="text-xs text-slate-600 font-medium">{{ favorite.product.brand.name }}</span>
+                        </div>
+                        
+                        <div class="flex items-center justify-between">
+                            <span class="text-xl font-bold text-blue-600">
+                                R$ {{ favorite.product.price|floatformat:2 }}
+                            </span>
+                            <form method="post" action="{% url 'produtos:add_to_cart' favorite.product.id %}" class="inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="btn-primary text-sm px-3 py-2">
+                                    <i class="fas fa-cart-plus mr-1"></i>
+                                    Adicionar
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Summary -->
+        <div class="mt-8 text-center">
+            <p class="text-gray-600">
+                Você tem <span class="font-semibold">{{ favorites.count }}</span> produto{{ favorites.count|pluralize }} nos seus favoritos
+            </p>
+        </div>
+    {% else %}
+        <!-- Elegant Empty Favorites -->
+        <div class="text-center py-20">
+            <div class="max-w-lg mx-auto">
+                <div class="w-32 h-32 bg-gradient-to-br from-rose-100 to-rose-200 rounded-full flex items-center justify-center mx-auto mb-8 shadow-lg">
+                    <i class="fas fa-heart text-5xl text-rose-400"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-slate-800 mb-6 gradient-text">Lista de Desejos Vazia</h2>
+                <p class="text-elegant text-lg mb-10">Explore nossa coleção premium e adicione seus produtos favoritos para encontrá-los facilmente depois.</p>
+                <a href="{% url 'produtos:product_list' %}" class="btn-elegant">
+                    <i class="fas fa-gem mr-2"></i>
+                    Explorar Coleção Premium
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function removeFavorite(favoriteId) {
+        if (confirm('Tem certeza que deseja remover este produto dos favoritos?')) {
+            fetch(`/remover-favorito/${favoriteId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                },
+            })
+            .then(response => {
+                if (response.ok) {
+                    location.reload();
+                } else {
+                    alert('Erro ao remover favorito. Tente novamente.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Erro ao remover favorito. Tente novamente.');
+            });
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,304 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} - Élite Store{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-12">
+    <!-- Elegant Breadcrumb -->
+    <nav class="flex mb-12" aria-label="Breadcrumb">
+        <ol class="inline-flex items-center space-x-2">
+            <li class="inline-flex items-center">
+                <a href="{% url 'produtos:home' %}" class="text-slate-600 hover:text-rose-600 transition-colors duration-300 flex items-center">
+                    <i class="fas fa-home mr-2"></i>Início
+                </a>
+            </li>
+            <li>
+                <div class="flex items-center">
+                    <i class="fas fa-chevron-right text-slate-400 mx-3"></i>
+                    <a href="{% url 'produtos:product_list' %}" class="text-slate-600 hover:text-rose-600 transition-colors duration-300">Produtos</a>
+                </div>
+            </li>
+            <li>
+                <div class="flex items-center">
+                    <i class="fas fa-chevron-right text-slate-400 mx-3"></i>
+                    <a href="{% url 'produtos:product_list' %}?category={{ product.category.slug }}" class="text-slate-600 hover:text-rose-600 transition-colors duration-300">
+                        {{ product.category.name }}
+                    </a>
+                </div>
+            </li>
+            <li aria-current="page">
+                <div class="flex items-center">
+                    <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+                    <span class="text-gray-500">{{ product.name }}</span>
+                </div>
+            </li>
+        </ol>
+    </nav>
+
+    <!-- Elegant Product Details -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+        <!-- Premium Product Image -->
+        <div class="space-y-6">
+            <div class="relative product-card overflow-hidden group">
+                {% if product.image %}
+                    <div class="flex justify-center items-center p-6">
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" 
+                             class="max-w-md max-h-[500px] w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500 rounded-lg">
+                    </div>
+                {% else %}
+                    <div class="aspect-square flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200">
+                        <i class="fas fa-gem text-slate-400 text-8xl"></i>
+                    </div>
+                {% endif %}
+                
+                <!-- Image Overlay -->
+                <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-all duration-300 pointer-events-none"></div>
+            </div>
+
+            <!-- Product Gallery Thumbnails (placeholder for future) -->
+            <div class="flex space-x-3 justify-center">
+                <div class="w-16 h-16 product-card p-1">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover rounded-lg">
+                    {% else %}
+                        <div class="w-full h-full bg-slate-200 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-gem text-slate-400"></i>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Elegant Product Info -->
+        <div class="space-y-8">
+            <!-- Premium Product Header -->
+            <div class="space-y-4">
+                <div class="flex items-center space-x-3 mb-4">
+                    {% if product.featured %}
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-amber-100 text-amber-800 border border-amber-200">
+                            <i class="fas fa-crown mr-2"></i>Premium
+                        </span>
+                    {% endif %}
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium glass border border-emerald-200 text-emerald-800">
+                        <i class="fas fa-tag mr-2"></i>{{ product.category.name }}
+                    </span>
+                </div>
+                
+                <h1 class="text-4xl md:text-5xl font-bold heading-elegant mb-4">{{ product.name }}</h1>
+                
+                <div class="flex items-center space-x-6 mb-6">
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-star text-amber-400"></i>
+                        <span class="text-slate-600 font-medium">{{ product.brand.name }}</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-shield-check text-emerald-500"></i>
+                        <span class="text-slate-600 font-medium">Produto Verificado</span>
+                    </div>
+                </div>
+                
+                <div class="text-5xl md:text-6xl font-bold gradient-text mb-2">
+                    R$ {{ product.price }}
+                </div>
+                <p class="text-slate-600">ou 12x de R$ {{ parcela|floatformat:2|stringformat:"s"|cut:".00" }} sem juros</p>
+            </div>
+
+            <!-- Elegant Description -->
+            <div class="product-card p-6">
+                <h3 class="text-2xl font-semibold text-slate-800 mb-4 gradient-text">Descrição do Produto</h3>
+                <p class="text-elegant leading-relaxed text-lg">{{ product.description }}</p>
+            </div>
+
+            <!-- Premium Add to Cart -->
+            <div class="space-y-6">
+                <form method="post" action="{% url 'produtos:add_to_cart' product.id %}" class="space-y-6">
+                    {% csrf_token %}
+                    
+                    <!-- Elegant Quantity Selector -->
+                    <div class="flex items-center space-x-6">
+                        <label class="text-lg font-medium text-slate-700">Quantidade:</label>
+                        <div class="flex items-center glass rounded-xl border border-slate-200">
+                            <button type="button" onclick="decreaseQuantity()" 
+                                    class="px-4 py-3 text-slate-600 hover:text-rose-600 transition-colors duration-300">
+                                <i class="fas fa-minus"></i>
+                            </button>
+                            <input type="number" name="quantity" id="quantity" value="1" min="1" max="10" 
+                                   class="w-20 text-center text-lg font-semibold border-0 bg-transparent focus:ring-0 text-slate-800">
+                            <button type="button" onclick="increaseQuantity()" 
+                                    class="px-4 py-3 text-slate-600 hover:text-rose-600 transition-colors duration-300">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Premium Action Buttons -->
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <button type="submit" class="btn-elegant flex-1 py-4 text-lg">
+                            <i class="fas fa-shopping-cart mr-3"></i>
+                            Adicionar ao Carrinho
+                        </button>
+                        
+                        {% if user.is_authenticated %}
+                            <button type="button" onclick="toggleFavorite({{ product.id }})" 
+                                    class="btn-secondary py-4 px-8 glass border border-rose-200 hover:border-rose-300">
+                                <i class="fas fa-heart mr-2 text-rose-500"></i>
+                                Favoritar
+                            </button>
+                        {% endif %}
+                    </div>
+                </form>
+                
+                <!-- Premium Features -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
+                    <div class="flex items-center space-x-3 glass p-4 rounded-xl">
+                        <i class="fas fa-shipping-fast text-2xl text-emerald-500"></i>
+                        <div>
+                            <p class="font-semibold text-slate-800">Entrega Rápida</p>
+                            <p class="text-sm text-slate-600">Até 2 dias úteis</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-3 glass p-4 rounded-xl">
+                        <i class="fas fa-shield-alt text-2xl text-blue-500"></i>
+                        <div>
+                            <p class="font-semibold text-slate-800">Compra Segura</p>
+                            <p class="text-sm text-slate-600">100% protegida</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-3 glass p-4 rounded-xl">
+                        <i class="fas fa-undo text-2xl text-amber-500"></i>
+                        <div>
+                            <p class="font-semibold text-slate-800">Troca Fácil</p>
+                            <p class="text-sm text-slate-600">30 dias para trocar</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Elegant Product Information Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8">
+                <!-- Product Details -->
+                <div class="product-card p-6">
+                    <h3 class="text-xl font-semibold text-slate-800 mb-6 gradient-text flex items-center">
+                        <i class="fas fa-info-circle mr-3 text-blue-600"></i>Detalhes do Produto
+                    </h3>
+                    <dl class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <dt class="text-slate-600 font-medium">Categoria:</dt>
+                            <dd class="font-bold">
+                                <a href="{% url 'produtos:product_list' %}?category={{ product.category.slug }}" 
+                                   class="text-emerald-600 hover:text-emerald-800 transition-colors duration-300">
+                                    {{ product.category.name }}
+                                </a>
+                            </dd>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <dt class="text-slate-600 font-medium">Marca:</dt>
+                            <dd class="font-bold">
+                                <a href="{% url 'produtos:product_list' %}?brand={{ product.brand.slug }}" 
+                                   class="text-emerald-600 hover:text-emerald-800 transition-colors duration-300">
+                                    {{ product.brand.name }}
+                                </a>
+                            </dd>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <dt class="text-slate-600 font-medium">Disponibilidade:</dt>
+                            <dd class="font-bold text-emerald-600">
+                                <i class="fas fa-check-circle mr-2"></i>Em estoque
+                            </dd>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <dt class="text-slate-600 font-medium">Código:</dt>
+                            <dd class="font-bold text-slate-800">#{{ product.id|stringformat:"05d" }}</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <!-- Shipping & Security Info -->
+                <div class="space-y-6">
+                    <!-- Shipping Info -->
+                    <div class="product-card p-6">
+                        <h4 class="text-xl font-semibold text-slate-800 mb-4 gradient-text flex items-center">
+                            <i class="fas fa-shipping-fast mr-3 text-emerald-600"></i>Informações de Entrega
+                        </h4>
+                        <ul class="space-y-3">
+                            <li class="flex items-center text-slate-700">
+                                <i class="fas fa-check text-emerald-500 mr-3"></i>
+                                <span>Entrega para todo o Brasil</span>
+                            </li>
+                            <li class="flex items-center text-slate-700">
+                                <i class="fas fa-check text-emerald-500 mr-3"></i>
+                                <span>Frete grátis acima de R$ 199,00</span>
+                            </li>
+                            <li class="flex items-center text-slate-700">
+                                <i class="fas fa-check text-emerald-500 mr-3"></i>
+                                <span>Prazo de entrega: 5-10 dias úteis</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Security Info -->
+                    <div class="product-card p-6">
+                        <h4 class="text-xl font-semibold text-slate-800 mb-4 gradient-text flex items-center">
+                            <i class="fas fa-shield-alt mr-3 text-blue-600"></i>Compra Segura
+                        </h4>
+                        <ul class="space-y-3">
+                            <li class="flex items-center text-slate-700">
+                                <i class="fas fa-check text-emerald-500 mr-3"></i>
+                                <span>Site protegido com SSL</span>
+                            </li>
+                            <li class="flex items-center text-slate-700">
+                                <i class="fas fa-check text-emerald-500 mr-3"></i>
+                                <span>Dados criptografados</span>
+                            </li>
+                            <li class="flex items-center text-slate-700">
+                                <i class="fas fa-check text-emerald-500 mr-3"></i>
+                                <span>Garantia de 30 dias</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    <div class="mt-16">
+        <h2 class="text-2xl font-bold text-gray-800 mb-8">Produtos Relacionados</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- This would be populated with related products from the same category -->
+            <!-- For now, we'll leave this as a placeholder -->
+            <div class="text-center py-8 col-span-full">
+                <p class="text-gray-500">Produtos relacionados serão exibidos aqui</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function increaseQuantity() {
+        const quantityInput = document.getElementById('quantity');
+        const currentValue = parseInt(quantityInput.value);
+        if (currentValue < 99) {
+            quantityInput.value = currentValue + 1;
+        }
+    }
+    
+    function decreaseQuantity() {
+        const quantityInput = document.getElementById('quantity');
+        const currentValue = parseInt(quantityInput.value);
+        if (currentValue > 1) {
+            quantityInput.value = currentValue - 1;
+        }
+    }
+    
+    // Prevent manual input of invalid quantities
+    document.getElementById('quantity').addEventListener('input', function() {
+        const value = parseInt(this.value);
+        if (value < 1) this.value = 1;
+        if (value > 99) this.value = 99;
+    });
+</script>
+{% endblock %}

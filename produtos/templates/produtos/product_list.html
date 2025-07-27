@@ -1,0 +1,308 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Produtos - Élite Store{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-12">
+    <!-- Elegant Page Header -->
+    <div class="text-center mb-16">
+        <h1 class="text-4xl md:text-5xl font-bold heading-elegant mb-6">Nossa Coleção</h1>
+        <p class="text-elegant text-xl max-w-2xl mx-auto">Descubra produtos premium cuidadosamente selecionados para você</p>
+    </div>
+    
+    <div class="flex flex-col lg:flex-row gap-8">
+        <!-- Elegant Filters Sidebar -->
+        <div class="lg:w-1/4">
+            <div class="product-card p-6 mb-6 sticky top-24">
+                <h3 class="text-xl font-semibold text-slate-800 mb-6 gradient-text">Filtros</h3>
+                
+                <form method="GET" action="{% url 'produtos:product_list' %}" id="filter-form">
+                    <!-- Elegant Search -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-slate-700 mb-3">Buscar Produto</label>
+                        <div class="relative">
+                            <input type="text" name="search" value="{{ current_search }}" 
+                                   class="form-input pl-10 pr-4" placeholder="Digite o nome do produto...">
+                            <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- Elegant Category Filter -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-slate-700 mb-3">Categoria</label>
+                        <select name="category" class="form-input">
+                            <option value="">Todas as categorias</option>
+                            {% for category in categories %}
+                                <option value="{{ category.slug }}" {% if current_category == category.slug %}selected{% endif %}>
+                                    {{ category.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- Elegant Brand Filter -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-slate-700 mb-3">Marca</label>
+                        <select name="brand" class="form-input">
+                            <option value="">Todas as marcas</option>
+                            {% for brand in brands %}
+                                <option value="{{ brand.slug }}" {% if current_brand == brand.slug %}selected{% endif %}>
+                                    {{ brand.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- Elegant Price Range -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-slate-700 mb-3">Faixa de Preço</label>
+                        <div class="flex gap-3">
+                            <div class="flex-1">
+                                <input type="number" name="min_price" value="{{ current_min_price }}" 
+                                       placeholder="Mín" class="form-input text-center" step="0.01">
+                            </div>
+                            <div class="flex items-center">
+                                <span class="text-slate-400">até</span>
+                            </div>
+                            <div class="flex-1">
+                                <input type="number" name="max_price" value="{{ current_max_price }}" 
+                                       placeholder="Máx" class="form-input text-center" step="0.01">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Elegant Filter Buttons -->
+                    <div class="flex flex-col gap-3">
+                        <button type="submit" class="btn-elegant w-full">
+                            <i class="fas fa-filter mr-2"></i>Aplicar Filtros
+                        </button>
+                        <a href="{% url 'produtos:product_list' %}" class="btn-secondary w-full text-center">
+                            <i class="fas fa-refresh mr-2"></i>Limpar Filtros
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Elegant Products Grid -->
+        <div class="lg:w-3/4">
+            <!-- Elegant Results Header -->
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h2 class="text-3xl font-bold heading-elegant mb-2">Produtos Encontrados</h2>
+                    <p class="text-elegant">{{ page_obj.paginator.count }} produto{{ page_obj.paginator.count|pluralize }} premium{{ page_obj.paginator.count|pluralize }} disponíve{{ page_obj.paginator.count|pluralize:"l,is" }}</p>
+                </div>
+                <div class="hidden md:flex items-center space-x-4">
+                    <span class="text-sm text-slate-600">Ordenar por:</span>
+                    <select class="form-input text-sm" onchange="this.form.submit()" name="sort">
+                        <option value="name">Nome A-Z</option>
+                        <option value="-name">Nome Z-A</option>
+                        <option value="price">Menor Preço</option>
+                        <option value="-price">Maior Preço</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Active Filters -->
+            {% if current_search or current_category or current_brand or current_min_price or current_max_price %}
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold text-slate-800 mb-3">Filtros Ativos:</h3>
+                    <div class="flex flex-wrap gap-2">
+                        {% if current_search %}
+                            <span class="inline-flex items-center px-3 py-2 rounded-full text-sm font-medium glass border border-rose-200 text-rose-800">
+                                <i class="fas fa-search mr-2"></i>"{{ current_search }}"
+                                <a href="?{% if current_category %}category={{ current_category }}&{% endif %}{% if current_brand %}brand={{ current_brand }}&{% endif %}{% if current_min_price %}min_price={{ current_min_price }}&{% endif %}{% if current_max_price %}max_price={{ current_max_price }}{% endif %}" 
+                                   class="ml-2 text-rose-600 hover:text-rose-800">
+                                    <i class="fas fa-times"></i>
+                                </a>
+                            </span>
+                        {% endif %}
+                        {% if current_category %}
+                            <span class="inline-flex items-center px-3 py-2 rounded-full text-sm font-medium glass border border-emerald-200 text-emerald-800">
+                                <i class="fas fa-tag mr-2"></i>{{ current_category }}
+                                <a href="?{% if current_search %}search={{ current_search }}&{% endif %}{% if current_brand %}brand={{ current_brand }}&{% endif %}{% if current_min_price %}min_price={{ current_min_price }}&{% endif %}{% if current_max_price %}max_price={{ current_max_price }}{% endif %}" 
+                                   class="ml-2 text-emerald-600 hover:text-emerald-800">
+                                    <i class="fas fa-times"></i>
+                                </a>
+                            </span>
+                        {% endif %}
+                        {% if current_brand %}
+                            <span class="inline-flex items-center px-3 py-2 rounded-full text-sm font-medium glass border border-purple-200 text-purple-800">
+                                <i class="fas fa-star mr-2"></i>{{ current_brand }}
+                                <a href="?{% if current_search %}search={{ current_search }}&{% endif %}{% if current_category %}category={{ current_category }}&{% endif %}{% if current_min_price %}min_price={{ current_min_price }}&{% endif %}{% if current_max_price %}max_price={{ current_max_price }}{% endif %}" 
+                                   class="ml-2 text-purple-600 hover:text-purple-800">
+                                    <i class="fas fa-times"></i>
+                                </a>
+                            </span>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <!-- Products Grid -->
+            {% if page_obj %}
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {% for product in page_obj %}
+                        <div class="card group hover:shadow-lg transition duration-300">
+                            <div class="relative overflow-hidden">
+                                <a href="{% url 'produtos:detail' product.slug %}">
+                                    {% if product.image %}
+                                        <img src="{{ product.image.url }}" alt="{{ product.name }}" 
+                                             class="w-full h-48 object-cover group-hover:scale-105 transition duration-300">
+                                    {% else %}
+                                        <div class="w-full h-48 bg-gray-200 flex items-center justify-center">
+                                            <i class="fas fa-image text-3xl text-gray-400"></i>
+                                        </div>
+                                    {% endif %}
+                                </a>
+                                
+                                <!-- Favorite Button -->
+                                {% if user.is_authenticated %}
+                                    <button class="absolute top-2 right-2 w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-md hover:bg-red-50 transition duration-200"
+                                            onclick="toggleFavorite({{ product.id }})">
+                                        <i class="fas fa-heart text-gray-400 hover:text-red-500"></i>
+                                    </button>
+                                {% endif %}
+                                
+                                <!-- Featured Badge -->
+                                {% if product.featured %}
+                                    <div class="absolute top-2 left-2 bg-yellow-400 text-yellow-900 px-2 py-1 rounded text-xs font-semibold">
+                                        <i class="fas fa-star mr-1"></i>Destaque
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="p-4">
+                                <h3 class="font-semibold text-gray-800 mb-2 group-hover:text-blue-600 transition duration-200">
+                                    <a href="{% url 'produtos:detail' product.slug %}">{{ product.name }}</a>
+                                </h3>
+                                <p class="text-gray-600 text-sm mb-3 line-clamp-2">{{ product.description|truncatewords:12 }}</p>
+                                
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">{{ product.category.name }}</span>
+                                    <span class="text-xs text-gray-500">{{ product.brand.name }}</span>
+                                </div>
+                                
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xl font-bold text-blue-600">
+                                        R$ {{ product.price|floatformat:2 }}
+                                    </span>
+                                    <form method="post" action="{% url 'produtos:add_to_cart' product.id %}" class="inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="quantity" value="1">
+                                        <button type="submit" class="btn-primary text-sm px-3 py-2">
+                                            <i class="fas fa-cart-plus mr-1"></i>
+                                            Adicionar
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Pagination -->
+                {% if page_obj.has_other_pages %}
+                    <div class="flex justify-center mt-8">
+                        <nav class="flex items-center space-x-2">
+                            {% if page_obj.has_previous %}
+                                <a href="?page=1{% if current_search %}&search={{ current_search }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}{% if current_brand %}&brand={{ current_brand }}{% endif %}{% if current_min_price %}&min_price={{ current_min_price }}{% endif %}{% if current_max_price %}&max_price={{ current_max_price }}{% endif %}" 
+                                   class="px-3 py-2 text-gray-500 hover:text-blue-600">
+                                    <i class="fas fa-angle-double-left"></i>
+                                </a>
+                                <a href="?page={{ page_obj.previous_page_number }}{% if current_search %}&search={{ current_search }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}{% if current_brand %}&brand={{ current_brand }}{% endif %}{% if current_min_price %}&min_price={{ current_min_price }}{% endif %}{% if current_max_price %}&max_price={{ current_max_price }}{% endif %}" 
+                                   class="px-3 py-2 text-gray-500 hover:text-blue-600">
+                                    <i class="fas fa-angle-left"></i>
+                                </a>
+                            {% endif %}
+                            
+                            {% for num in page_obj.paginator.page_range %}
+                                {% if page_obj.number == num %}
+                                    <span class="px-3 py-2 bg-blue-600 text-white rounded">{{ num }}</span>
+                                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                    <a href="?page={{ num }}{% if current_search %}&search={{ current_search }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}{% if current_brand %}&brand={{ current_brand }}{% endif %}{% if current_min_price %}&min_price={{ current_min_price }}{% endif %}{% if current_max_price %}&max_price={{ current_max_price }}{% endif %}" 
+                                       class="px-3 py-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded">{{ num }}</a>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if page_obj.has_next %}
+                                <a href="?page={{ page_obj.next_page_number }}{% if current_search %}&search={{ current_search }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}{% if current_brand %}&brand={{ current_brand }}{% endif %}{% if current_min_price %}&min_price={{ current_min_price }}{% endif %}{% if current_max_price %}&max_price={{ current_max_price }}{% endif %}" 
+                                   class="px-3 py-2 text-gray-500 hover:text-blue-600">
+                                    <i class="fas fa-angle-right"></i>
+                                </a>
+                                <a href="?page={{ page_obj.paginator.num_pages }}{% if current_search %}&search={{ current_search }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}{% if current_brand %}&brand={{ current_brand }}{% endif %}{% if current_min_price %}&min_price={{ current_min_price }}{% endif %}{% if current_max_price %}&max_price={{ current_max_price }}{% endif %}" 
+                                   class="px-3 py-2 text-gray-500 hover:text-blue-600">
+                                    <i class="fas fa-angle-double-right"></i>
+                                </a>
+                            {% endif %}
+                        </nav>
+                    </div>
+                {% endif %}
+            {% else %}
+                <!-- No Products Found -->
+                <div class="text-center py-12">
+                    <i class="fas fa-search text-6xl text-gray-300 mb-4"></i>
+                    <h3 class="text-xl font-semibold text-gray-600 mb-2">Nenhum produto encontrado</h3>
+                    <p class="text-gray-500 mb-4">Tente ajustar os filtros ou fazer uma nova busca.</p>
+                    <a href="{% url 'produtos:product_list' %}" class="btn-primary">
+                        Ver Todos os Produtos
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleFavorite(productId) {
+        fetch(`/toggle-favorito/${productId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const button = event.target.closest('button');
+                const icon = button.querySelector('i');
+                if (data.is_favorite) {
+                    icon.classList.remove('text-gray-400');
+                    icon.classList.add('text-red-500');
+                } else {
+                    icon.classList.remove('text-red-500');
+                    icon.classList.add('text-gray-400');
+                }
+                
+                showMessage(data.message, 'success');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showMessage('Erro ao atualizar favorito', 'error');
+        });
+    }
+    
+    function showMessage(message, type) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `fixed top-24 right-4 z-50 p-4 rounded-lg shadow-lg ${type === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`;
+        messageDiv.innerHTML = `<i class="fas fa-${type === 'success' ? 'check' : 'exclamation'}-circle mr-2"></i>${message}`;
+        document.body.appendChild(messageDiv);
+        
+        setTimeout(() => {
+            messageDiv.remove();
+        }, 3000);
+    }
+    
+    // Auto-submit form on filter change
+    document.querySelectorAll('#filter-form select').forEach(select => {
+        select.addEventListener('change', function() {
+            document.getElementById('filter-form').submit();
+        });
+    });
+</script>
+{% endblock %}

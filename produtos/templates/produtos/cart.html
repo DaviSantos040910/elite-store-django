@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Carrinho - Élite Store{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-12">
+    <!-- Elegant Cart Header -->
+    <div class="text-center mb-16">
+        <h1 class="text-4xl md:text-5xl font-bold heading-elegant mb-6">Meu Carrinho</h1>
+        <p class="text-elegant text-xl max-w-2xl mx-auto">Revise seus produtos selecionados antes de finalizar a compra</p>
+    </div>
+
+    {% if cart_items %}
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+            <!-- Elegant Cart Items -->
+            <div class="lg:col-span-2">
+                <div class="product-card overflow-hidden">
+                    <div class="px-8 py-6 bg-gradient-to-r from-slate-50 to-gray-50 border-b border-slate-200">
+                        <h2 class="text-2xl font-semibold text-slate-800 gradient-text flex items-center">
+                            <i class="fas fa-shopping-bag mr-3 text-rose-600"></i>
+                            Produtos Selecionados
+                        </h2>
+                        <div class="p-8 space-y-6">
+                            {% for item in cart_items %}
+                                <div class="flex items-center space-x-6 p-6 glass rounded-xl border border-slate-200 hover:border-slate-300 transition-all duration-300">
+                                    <!-- Elegant Product Image -->
+                                    <div class="flex-shrink-0">
+                                        <a href="{% url 'produtos:detail' item.product.slug %}" class="block group">
+                                            {% if item.product.image %}
+                                                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" 
+                                                     class="w-20 h-20 object-cover rounded-xl group-hover:scale-105 transition-transform duration-300">
+                                            {% else %}
+                                                <div class="w-20 h-20 bg-gradient-to-br from-slate-100 to-slate-200 rounded-xl flex items-center justify-center">
+                                                    <i class="fas fa-gem text-slate-400 text-2xl"></i>
+                                                </div>
+                                            {% endif %}
+                                        </a>
+                                    </div>
+                                    <!-- Product Info -->
+                                    <div class="flex-1 min-w-0">
+                                        <h3 class="text-lg font-semibold text-gray-800 mb-1">
+                                            <a href="{% url 'produtos:detail' item.product.slug %}" 
+                                               class="hover:text-blue-600 transition duration-200">
+                                                {{ item.product.name }}
+                                            </a>
+                                        </h3>
+                                        <p class="text-sm text-gray-600 mb-2">{{ item.product.category.name }} • {{ item.product.brand.name }}</p>
+                                        <p class="text-lg font-bold text-blue-600">R$ {{ item.price|floatformat:2 }}</p>
+                                    </div>
+                                    <!-- Quantity Controls -->
+                                    <div class="flex items-center space-x-3">
+                                        <form method="post" action="{% url 'produtos:update_cart' item.product.id %}" class="flex items-center border rounded-lg">
+                                            {% csrf_token %}
+                                            <button type="button" onclick="updateQuantity({{ item.product.id }}, {{ item.quantity|add:'-1' }})" 
+                                                    class="px-3 py-2 text-gray-600 hover:text-gray-800 {% if item.quantity <= 1 %}opacity-50 cursor-not-allowed{% endif %}"
+                                                    {% if item.quantity <= 1 %}disabled{% endif %}>
+                                                <i class="fas fa-minus"></i>
+                                            </button>
+                                            <span class="px-4 py-2 font-semibold">{{ item.quantity }}</span>
+                                            <button type="button" onclick="updateQuantity({{ item.product.id }}, {{ item.quantity|add:'1' }})" 
+                                                    class="px-3 py-2 text-gray-600 hover:text-gray-800">
+                                                <i class="fas fa-plus"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                    <!-- Subtotal and Remove -->
+                                    <div class="text-right">
+                                        <p class="text-lg font-bold text-gray-800 mb-2">
+                                            R$ {{ item.subtotal|floatformat:2 }}
+                                        </p>
+                                        <a href="{% url 'produtos:remove_from_cart' item.product.id %}" 
+                                           class="text-red-600 hover:text-red-800 text-sm"
+                                           onclick="return confirm('Tem certeza que deseja remover este item?')">
+                                            <i class="fas fa-trash mr-1"></i>Remover
+                                        </a>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Elegant Order Summary -->
+            <div class="lg:col-span-1">
+                <div class="product-card p-8 sticky top-24">
+                    <h2 class="text-2xl font-semibold text-slate-800 mb-6 gradient-text flex items-center">
+                        <i class="fas fa-receipt mr-3 text-emerald-600"></i>
+                        Resumo do Pedido
+                    </h2>
+                    <div class="space-y-3 mb-6">
+                        <div class="flex justify-between text-gray-600">
+                            <span>Subtotal ({{ cart_items|length }} item{{ cart_items|length|pluralize }})</span>
+                            <span>R$ {{ total|floatformat:2 }}</span>
+                        </div>
+                        <div class="flex justify-between text-gray-600">
+                            <span>Frete</span>
+                            <span class="text-green-600">
+                                {% if total >= 199 %}
+                                    Grátis
+                                {% else %}
+                                    A calcular
+                                {% endif %}
+                            </span>
+                        </div>
+                        {% if total < 199 %}
+                            <div class="text-sm text-gray-500 bg-yellow-50 p-3 rounded-lg">
+                                <i class="fas fa-info-circle mr-1"></i>
+                                Frete grátis para compras acima de R$ 199,00
+                                <br>
+                                <span class="font-semibold">Faltam R$ {{ 199|floatformat:2|add:total|floatformat:2 }}</span>
+                            </div>
+                        {% endif %}
+                        <hr class="my-4">
+                        <div class="flex justify-between text-lg font-bold text-gray-800">
+                            <span>Total</span>
+                            <span class="text-blue-600">R$ {{ total|floatformat:2 }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <a href="{% url 'produtos:checkout' %}" class="btn-primary w-full text-center py-3 text-lg">
+                            <i class="fas fa-credit-card mr-2"></i>
+                            Finalizar Compra
+                        </a>
+                        <a href="{% url 'produtos:product_list' %}" class="btn-secondary w-full text-center py-3">
+                            <i class="fas fa-arrow-left mr-2"></i>
+                            Continuar Comprando
+                        </a>
+                    </div>
+                    
+                    <!-- Security Info -->
+                    <div class="mt-6 text-center text-sm text-gray-600">
+                        <i class="fas fa-shield-alt text-green-500 mr-1"></i>
+                        Compra 100% segura e protegida
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <!-- Empty Cart -->
+        <div class="text-center py-16">
+            <div class="max-w-md mx-auto">
+                <i class="fas fa-shopping-cart text-6xl text-gray-300 mb-6"></i>
+                <h2 class="text-2xl font-semibold text-gray-600 mb-4">Seu carrinho está vazio</h2>
+                <p class="text-gray-500 mb-8">Que tal adicionar alguns produtos incríveis?</p>
+                <div class="space-y-4">
+                    <a href="{% url 'produtos:product_list' %}" class="btn-primary inline-block px-8 py-3">
+                        <i class="fas fa-shopping-bag mr-2"></i>
+                        Ver Produtos
+                    </a>
+                    <br>
+                    <a href="{% url 'produtos:home' %}" class="btn-secondary inline-block px-8 py-3">
+                        <i class="fas fa-home mr-2"></i>
+                        Voltar ao Início
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function updateQuantity(productId, newQuantity) {
+        if (newQuantity < 1) return;
+        
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `/atualizar-carrinho/${productId}/`;
+        
+        const csrfToken = document.createElement('input');
+        csrfToken.type = 'hidden';
+        csrfToken.name = 'csrfmiddlewaretoken';
+        csrfToken.value = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        
+        const quantityInput = document.createElement('input');
+        quantityInput.type = 'hidden';
+        quantityInput.name = 'quantity';
+        quantityInput.value = newQuantity;
+        
+        form.appendChild(csrfToken);
+        form.appendChild(quantityInput);
+        document.body.appendChild(form);
+        form.submit();
+    }
+</script>
+{% endblock %}

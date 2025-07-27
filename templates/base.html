@@ -1,0 +1,225 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Loja Virtual{% endblock %}</title>
+    
+    <!-- Tailwind CSS -->
+    <link rel="stylesheet" href="{% static 'css/output.css' %}">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-gradient-to-br from-gray-50 via-white to-gray-100 min-h-screen">
+    <!-- Elegant Header -->
+    <header class="fixed top-0 left-0 right-0 z-50 navbar">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <!-- Elegant Logo -->
+                <div class="flex items-center">
+                    <a href="{% url 'produtos:home' %}" class="text-2xl font-bold gradient-text hover:scale-105 transition-all duration-300">
+                        <i class="fas fa-gem mr-2 text-rose-600"></i>
+                        <span class="heading-elegant">Élite Store</span>
+                    </a>
+                </div>
+                
+                <!-- Desktop Navigation -->
+                <nav class="hidden lg:flex items-center space-x-6">
+                    <a href="{% url 'produtos:home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}nav-link-active{% endif %}">
+                        Início
+                    </a>
+                    <a href="{% url 'produtos:product_list' %}" class="nav-link {% if request.resolver_match.url_name == 'product_list' %}nav-link-active{% endif %}">
+                        Produtos
+                    </a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'produtos:favorites' %}" class="nav-link {% if request.resolver_match.url_name == 'favorites' %}nav-link-active{% endif %}">
+                            <i class="fas fa-heart mr-1"></i>
+                            Favoritos
+                        </a>
+                    {% endif %}
+                </nav>
+                
+                <!-- User Actions -->
+                <div class="flex items-center space-x-4">
+                    <!-- Elegant Search (Desktop) -->
+                    <div class="hidden md:block">
+                        <form method="GET" action="{% url 'produtos:product_list' %}" class="flex items-center">
+                            <div class="relative">
+                                <input type="text" name="search" placeholder="Buscar produtos elegantes..." 
+                                       class="form-input w-64 pl-10 pr-4" value="{{ request.GET.search }}">
+                                <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                            </div>
+                            <button type="submit" class="btn-elegant ml-3">
+                                <i class="fas fa-search mr-2"></i>Buscar
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <!-- Elegant Cart -->
+                    <a href="{% url 'produtos:cart' %}" class="relative group">
+                        <div class="glass p-3 rounded-full hover:bg-rose-50 transition-all duration-300">
+                            <i class="fas fa-shopping-bag text-xl text-slate-700 group-hover:text-rose-600 transition-all duration-300"></i>
+                            <span id="cart-count" class="absolute -top-1 -right-1 bg-rose-600 text-white text-xs rounded-full h-6 w-6 flex items-center justify-center font-semibold shadow-lg">
+                                {{ request.session.cart.items|length|default:0 }}
+                            </span>
+                        </div>
+                    </a>
+                    
+                    <!-- Elegant User Menu -->
+                    {% if user.is_authenticated %}
+                        <div class="relative">
+                            <button id="user-menu-button" class="flex items-center glass p-3 rounded-full hover:bg-slate-50 transition-all duration-300 group">
+                                <i class="fas fa-user text-xl text-slate-700 group-hover:text-rose-600 transition-all duration-300 mr-2"></i>
+                                <span class="hidden md:inline text-slate-700 font-medium">{{ user.first_name|default:user.username }}</span>
+                                <i class="fas fa-chevron-down ml-2 text-slate-500 group-hover:text-rose-600 transition-all duration-300"></i>
+                            </button>
+                            
+                            <!-- Elegant Dropdown Menu -->
+                            <div id="user-menu" class="absolute right-0 mt-3 w-56 glass-dark rounded-xl shadow-2xl py-2 z-50 hidden backdrop-blur-xl border border-white/20">
+                                <a href="{% url 'produtos:profile' %}" class="block px-4 py-3 text-sm text-slate-700 hover:bg-white/10 hover:text-rose-600 transition-all duration-300 rounded-lg mx-2">
+                                    <i class="fas fa-user mr-3 w-4"></i>Meu Perfil
+                                </a>
+                                <a href="{% url 'produtos:favorites' %}" class="block px-4 py-3 text-sm text-slate-700 hover:bg-white/10 hover:text-rose-600 transition-all duration-300 rounded-lg mx-2">
+                                    <i class="fas fa-heart mr-3 w-4"></i>Lista de Desejos
+                                </a>
+                                <div class="border-t border-white/10 my-2"></div>
+                                <a href="{% url 'logout' %}" class="block px-4 py-3 text-sm text-slate-700 hover:bg-red-50 hover:text-red-600 transition-all duration-300 rounded-lg mx-2">
+                                    <i class="fas fa-sign-out-alt mr-3 w-4"></i>Sair
+                                </a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="flex items-center space-x-3">
+                            <a href="{% url 'login' %}" class="btn-secondary">
+                                <i class="fas fa-sign-in-alt mr-2"></i>Entrar
+                            </a>
+                            <a href="{% url 'produtos:signup' %}" class="btn-elegant">
+                                <i class="fas fa-user-plus mr-2"></i>Cadastrar
+                            </a>
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Mobile Menu Button -->
+                    <button id="mobile-menu-btn" class="md:hidden text-gray-700">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+
+    </header>
+    
+    <!-- Main Content -->
+    <main class="pt-32">
+        <!-- Messages -->
+        {% if messages %}
+            <div class="container mx-auto px-4 py-4">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} mb-4 p-4 rounded-lg {% if message.tags == 'success' %}bg-green-100 text-green-800 border border-green-200{% elif message.tags == 'error' %}bg-red-100 text-red-800 border border-red-200{% elif message.tags == 'warning' %}bg-yellow-100 text-yellow-800 border border-yellow-200{% else %}bg-blue-100 text-blue-800 border border-blue-200{% endif %}">
+                        <div class="flex items-center">
+                            {% if message.tags == 'success' %}
+                                <i class="fas fa-check-circle mr-2"></i>
+                            {% elif message.tags == 'error' %}
+                                <i class="fas fa-exclamation-circle mr-2"></i>
+                            {% elif message.tags == 'warning' %}
+                                <i class="fas fa-exclamation-triangle mr-2"></i>
+                            {% else %}
+                                <i class="fas fa-info-circle mr-2"></i>
+                            {% endif %}
+                            {{ message }}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        
+        {% block content %}
+        {% endblock %}
+    </main>
+    
+    <!-- Elegant Footer -->
+    <footer class="bg-gradient-to-br from-slate-800 to-slate-900 text-white mt-20 relative overflow-hidden">
+        <div class="absolute inset-0 bg-black/20"></div>
+        <div class="container mx-auto px-6 py-12 relative z-10">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-2xl font-bold heading-elegant text-white mb-4">
+                        <i class="fas fa-gem mr-2 text-rose-400"></i>
+                        Élite Store
+                    </h3>
+                    <p class="text-gray-300 leading-relaxed">Sua boutique online premium com produtos exclusivos e atendimento de excelência.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-6 text-white">Navegação</h4>
+                    <ul class="space-y-3 text-gray-300">
+                        <li><a href="{% url 'produtos:home' %}" class="hover:text-rose-400 transition-colors duration-300 flex items-center"><i class="fas fa-home mr-2"></i>Início</a></li>
+                        <li><a href="{% url 'produtos:product_list' %}" class="hover:text-rose-400 transition-colors duration-300 flex items-center"><i class="fas fa-shopping-bag mr-2"></i>Produtos</a></li>
+                        <li><a href="{% url 'produtos:cart' %}" class="hover:text-rose-400 transition-colors duration-300 flex items-center"><i class="fas fa-shopping-cart mr-2"></i>Carrinho</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-6 text-white">Minha Conta</h4>
+                    <ul class="space-y-3 text-gray-300">
+                        {% if user.is_authenticated %}
+                            <li><a href="{% url 'produtos:profile' %}" class="hover:text-rose-400 transition-colors duration-300 flex items-center"><i class="fas fa-user mr-2"></i>Meu Perfil</a></li>
+                            <li><a href="{% url 'produtos:favorites' %}" class="hover:text-rose-400 transition-colors duration-300 flex items-center"><i class="fas fa-heart mr-2"></i>Favoritos</a></li>
+                        {% else %}
+                            <li><a href="{% url 'login' %}" class="hover:text-rose-400 transition-colors duration-300 flex items-center"><i class="fas fa-sign-in-alt mr-2"></i>Entrar</a></li>
+                            <li><a href="{% url 'produtos:signup' %}" class="hover:text-rose-400 transition-colors duration-300 flex items-center"><i class="fas fa-user-plus mr-2"></i>Cadastrar</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Contato</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><i class="fas fa-envelope mr-2"></i>contato@lojavirtual.com</li>
+                        <li><i class="fas fa-phone mr-2"></i>(11) 99999-9999</li>
+                        <li><i class="fas fa-map-marker-alt mr-2"></i>São Paulo, SP</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="my-8 border-gray-700">
+            <div class="text-center text-gray-300">
+                <p>&copy; 2025 LojaVirtual. Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- JavaScript -->
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // Auto-hide messages after 5 seconds
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                alert.style.transition = 'opacity 0.5s';
+                alert.style.opacity = '0';
+                setTimeout(function() {
+                    alert.remove();
+                }, 500);
+            });
+        }, 5000);
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+    
+    <!-- Django Browser Reload -->
+    {% if debug %}
+        {% load django_browser_reload %}
+        {% django_browser_reload_script %}
+    {% endif %}
+</body>
+</html>
