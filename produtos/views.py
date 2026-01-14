@@ -23,15 +23,15 @@ def home(request):
     return render(request, 'produtos/home.html', context)
 
 
-def product_list(request):
+def product_list(request, slug=None):
     """Product listing with filters"""
     products = Product.objects.filter(active=True)
     categories = Category.objects.all()
     brands = Brand.objects.all()
     
-    # Filters
-    category_slug = request.GET.get('category')
-    brand_slug = request.GET.get('brand')
+    # URL params
+    category_slug = request.GET.get('category') or (slug if request.resolver_match.url_name == 'category' else None)
+    brand_slug = request.GET.get('brand') or (slug if request.resolver_match.url_name == 'brand' else None)
     search = request.GET.get('search')
     min_price = request.GET.get('min_price')
     max_price = request.GET.get('max_price')
@@ -183,6 +183,7 @@ def remove_from_cart(request, product_id):
     return redirect('produtos:cart')
 
 
+@login_required
 def checkout(request):
     """Checkout page"""
     cart = request.session.get('cart', {})
@@ -190,48 +191,6 @@ def checkout(request):
     if not cart:
         messages.error(request, 'Seu carrinho está vazio!')
         return redirect('produtos:cart')
-    
-    if request.method == 'POST':
-        # Process order
-        name = request.POST.get('name')
-        email = request.POST.get('email')
-        phone = request.POST.get('phone')
-        address = request.POST.get('address')
-        payment_method = request.POST.get('payment_method')
-        
-        # Calculate total
-        total = Decimal('0')
-        for product_id, item in cart.items():
-            total += Decimal(item['price']) * item['quantity']
-        
-        # Create order
-        order = Order.objects.create(
-            name=name,
-            email=email,
-            phone=phone,
-            address=address,
-            payment_method=payment_method,
-            total=total,
-            user=request.user if request.user.is_authenticated else None,
-        )
-        
-        # Create order items
-        for product_id, item in cart.items():
-            try:
-                product = Product.objects.get(id=product_id)
-                OrderItem.objects.create(
-                    order=order,
-                    product=product,
-                    quantity=item['quantity'],
-                    price=Decimal(item['price']),
-                )
-            except Product.DoesNotExist:
-                pass
-        
-        # Clear cart
-        request.session['cart'] = {}
-        
-        return redirect('produtos:order_success', order_id=order.id)
     
     # Calculate cart total for display
     cart_items = []
@@ -254,7 +213,13 @@ def checkout(request):
     context = {
         'cart_items': cart_items,
         'total': total,
+        'STRIPE_PUBLIC_KEY': 'pk_test_sample', # Should be from settings
     }
+
+    from django.conf import settings
+    if hasattr(settings, 'STRIPE_PUBLIC_KEY'):
+        context['STRIPE_PUBLIC_KEY'] = settings.STRIPE_PUBLIC_KEY
+
     return render(request, 'produtos/checkout.html', context)
 
 
@@ -266,6 +231,15 @@ def order_success(request, order_id):
         'order': order,
     }
     return render(request, 'produtos/order_success.html', context)
+
+def order_detail(request, pk):
+    """Order detail page"""
+    order = get_object_or_404(Order, pk=pk, user=request.user)
+
+    context = {
+        'order': order,
+    }
+    return render(request, 'produtos/order_detail.html', context)
 
 
 @login_required
@@ -331,18 +305,5 @@ def remove_favorite(request, favorite_id):
 
 
 def signup(request):
-    """User signup"""
-    if request.method == 'POST':
-        form = UserCreationForm(request.POST)
-        if form.is_valid():
-            user = form.save()
-            username = form.cleaned_data.get('username')
-            messages.success(request, f'Conta criada para {username}!')
-            user = authenticate(username=username, password=form.cleaned_data.get('password1'))
-            if user:
-                login(request, user)
-            return redirect('produtos:home')
-    else:
-        form = UserCreationForm()
-    
-    return render(request, 'registration/signup.html', {'form': form})
+    """User signup - Redirects to allauth signup"""
+    return redirect('account_signup')

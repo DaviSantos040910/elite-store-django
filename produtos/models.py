@@ -100,6 +100,7 @@ class Order(models.Model):
     total = models.DecimalField(max_digits=10, decimal_places=2, verbose_name='Total')
     user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, verbose_name='Usuário')
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='received', verbose_name='Status')
+    stripe_checkout_session_id = models.CharField(max_length=200, blank=True, null=True, verbose_name='ID Sessão Stripe')
     
     class Meta:
         verbose_name = 'Pedido'

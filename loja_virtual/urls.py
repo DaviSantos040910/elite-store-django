@@ -24,9 +24,8 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('produtos.urls')),
     
-    # Authentication URLs
-    path('login/', auth_views.LoginView.as_view(), name='login'),
-    path('logout/', auth_views.LogoutView.as_view(), name='logout'),
+    # Authentication URLs (Allauth)
+    path('accounts/', include('allauth.urls')),
     
     # Django browser reload for development
     path('__reload__/', include('django_browser_reload.urls')),

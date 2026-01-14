@@ -90,17 +90,17 @@
                                     <i class="fas fa-heart mr-3 w-4"></i>Lista de Desejos
                                 </a>
                                 <div class="border-t border-white/10 my-2"></div>
-                                <a href="{% url 'logout' %}" class="block px-4 py-3 text-sm text-slate-700 hover:bg-red-50 hover:text-red-600 transition-all duration-300 rounded-lg mx-2">
+                                <a href="{% url 'account_logout' %}" class="block px-4 py-3 text-sm text-slate-700 hover:bg-red-50 hover:text-red-600 transition-all duration-300 rounded-lg mx-2">
                                     <i class="fas fa-sign-out-alt mr-3 w-4"></i>Sair
                                 </a>
                             </div>
                         </div>
                     {% else %}
                         <div class="flex items-center space-x-3">
-                            <a href="{% url 'login' %}" class="btn-secondary">
+                            <a href="{% url 'account_login' %}" class="btn-secondary">
                                 <i class="fas fa-sign-in-alt mr-2"></i>Entrar
                             </a>
-                            <a href="{% url 'produtos:signup' %}" class="btn-elegant">
+                            <a href="{% url 'account_signup' %}" class="btn-elegant">
                                 <i class="fas fa-user-plus mr-2"></i>Cadastrar
                             </a>
                         </div>
@@ -172,8 +172,8 @@
                             <li><a href="{% url 'produtos:profile' %}" class="hover:text-rose-400 transition-colors duration-300 flex items-center"><i class="fas fa-user mr-2"></i>Meu Perfil</a></li>
                             <li><a href="{% url 'produtos:favorites' %}" class="hover:text-rose-400 transition-colors duration-300 flex items-center"><i class="fas fa-heart mr-2"></i>Favoritos</a></li>
                         {% else %}
-                            <li><a href="{% url 'login' %}" class="hover:text-rose-400 transition-colors duration-300 flex items-center"><i class="fas fa-sign-in-alt mr-2"></i>Entrar</a></li>
-                            <li><a href="{% url 'produtos:signup' %}" class="hover:text-rose-400 transition-colors duration-300 flex items-center"><i class="fas fa-user-plus mr-2"></i>Cadastrar</a></li>
+                            <li><a href="{% url 'account_login' %}" class="hover:text-rose-400 transition-colors duration-300 flex items-center"><i class="fas fa-sign-in-alt mr-2"></i>Entrar</a></li>
+                            <li><a href="{% url 'account_signup' %}" class="hover:text-rose-400 transition-colors duration-300 flex items-center"><i class="fas fa-user-plus mr-2"></i>Cadastrar</a></li>
                         {% endif %}
                     </ul>
                 </div>
@@ -196,10 +196,15 @@
     <!-- JavaScript -->
     <script>
         // Mobile menu toggle
-        document.getElementById('mobile-menu-btn').addEventListener('click', function() {
-            const mobileMenu = document.getElementById('mobile-menu');
-            mobileMenu.classList.toggle('hidden');
-        });
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        if (mobileMenuBtn) {
+             mobileMenuBtn.addEventListener('click', function() {
+                const mobileMenu = document.getElementById('mobile-menu');
+                if (mobileMenu) {
+                    mobileMenu.classList.toggle('hidden');
+                }
+            });
+        }
         
         // Auto-hide messages after 5 seconds
         setTimeout(function() {
@@ -212,6 +217,170 @@
                 }, 500);
             });
         }, 5000);
+    </script>
+
+    <!-- Chat Widget -->
+    <div class="fixed bottom-6 right-6 z-50">
+        <!-- Chat Button -->
+        <button id="chat-toggle" class="bg-rose-600 hover:bg-rose-700 text-white rounded-full p-4 shadow-lg transition-all duration-300 hover:scale-110">
+            <i class="fas fa-comments text-2xl"></i>
+        </button>
+
+        <!-- Chat Window -->
+        <div id="chat-window" class="hidden absolute bottom-20 right-0 w-80 md:w-96 bg-white rounded-2xl shadow-2xl overflow-hidden border border-gray-100 flex flex-col transition-all duration-300 transform origin-bottom-right scale-90 opacity-0" style="height: 500px;">
+            <!-- Header -->
+            <div class="bg-rose-600 p-4 text-white flex justify-between items-center">
+                <div class="flex items-center">
+                    <i class="fas fa-robot mr-2"></i>
+                    <div>
+                        <h3 class="font-bold">Assistente Élite</h3>
+                        <p class="text-xs text-rose-100">IA Inteligente</p>
+                    </div>
+                </div>
+                <button id="chat-close" class="text-white hover:text-rose-200">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- Messages Area -->
+            <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-4 bg-gray-50">
+                <div class="flex justify-start">
+                    <div class="bg-white text-gray-800 rounded-lg p-3 shadow-sm max-w-[80%] border border-gray-100">
+                        <p class="text-sm">Olá! Sou o assistente virtual da Élite Store. Como posso ajudar você hoje?</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="p-3 bg-white border-t border-gray-100">
+                <form id="chat-form" class="flex items-center space-x-2">
+                    <input type="text" id="chat-input" placeholder="Digite sua mensagem..." class="flex-1 border-gray-200 rounded-full focus:ring-rose-500 focus:border-rose-500 text-sm px-4 py-2 bg-gray-50">
+                    <button type="submit" class="bg-rose-600 text-white rounded-full p-2 hover:bg-rose-700 transition-colors">
+                        <i class="fas fa-paper-plane text-sm"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Chat Logic
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatToggle = document.getElementById('chat-toggle');
+            const chatWindow = document.getElementById('chat-window');
+            const chatClose = document.getElementById('chat-close');
+            const chatForm = document.getElementById('chat-form');
+            const chatInput = document.getElementById('chat-input');
+            const chatMessages = document.getElementById('chat-messages');
+            let isChatOpen = false;
+
+            function toggleChat() {
+                isChatOpen = !isChatOpen;
+                if (isChatOpen) {
+                    chatWindow.classList.remove('hidden');
+                    // Small delay to allow display:block to apply before transition
+                    setTimeout(() => {
+                        chatWindow.classList.remove('scale-90', 'opacity-0');
+                        chatWindow.classList.add('scale-100', 'opacity-100');
+                    }, 10);
+                } else {
+                    chatWindow.classList.remove('scale-100', 'opacity-100');
+                    chatWindow.classList.add('scale-90', 'opacity-0');
+                    setTimeout(() => {
+                        chatWindow.classList.add('hidden');
+                    }, 300);
+                }
+            }
+
+            if (chatToggle) {
+                chatToggle.addEventListener('click', toggleChat);
+            }
+            if (chatClose) {
+                chatClose.addEventListener('click', toggleChat);
+            }
+
+            if (chatForm) {
+                chatForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    const message = chatInput.value.trim();
+                    if (!message) return;
+
+                    // Add user message
+                    addMessage(message, 'user');
+                    chatInput.value = '';
+
+                    // Show typing indicator
+                    const typingId = addTypingIndicator();
+
+                    try {
+                        const response = await fetch('/api/chat/', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({ message: message })
+                        });
+
+                        const data = await response.json();
+
+                        // Remove typing indicator
+                        removeMessage(typingId);
+
+                        if (data.error) {
+                            addMessage('Desculpe, ocorreu um erro. Tente novamente.', 'bot');
+                        } else {
+                            addMessage(data.response, 'bot');
+                        }
+                    } catch (error) {
+                        removeMessage(typingId);
+                        addMessage('Erro de conexão. Verifique sua internet.', 'bot');
+                    }
+                });
+            }
+
+            function addMessage(text, sender) {
+                const div = document.createElement('div');
+                div.className = `flex ${sender === 'user' ? 'justify-end' : 'justify-start'}`;
+
+                const content = document.createElement('div');
+                content.className = sender === 'user'
+                    ? 'bg-rose-600 text-white rounded-lg p-3 shadow-sm max-w-[80%] border border-gray-100'
+                    : 'bg-white text-gray-800 rounded-lg p-3 shadow-sm max-w-[80%] border border-gray-100';
+
+                // Handle markdown-like bolding if needed, or just plain text
+                content.innerHTML = `<p class="text-sm">${text.replace(/\n/g, '<br>')}</p>`;
+
+                div.appendChild(content);
+                chatMessages.appendChild(div);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+
+                return div.id = 'msg-' + Date.now();
+            }
+
+            function addTypingIndicator() {
+                const id = 'typing-' + Date.now();
+                const div = document.createElement('div');
+                div.id = id;
+                div.className = 'flex justify-start';
+                div.innerHTML = `
+                    <div class="bg-white text-gray-800 rounded-lg p-3 shadow-sm border border-gray-100">
+                        <div class="flex space-x-1">
+                            <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                            <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                            <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.4s"></div>
+                        </div>
+                    </div>
+                `;
+                chatMessages.appendChild(div);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                return id;
+            }
+
+            function removeMessage(id) {
+                const el = document.getElementById(id);
+                if (el) el.remove();
+            }
+        });
     </script>
     
     {% block extra_js %}{% endblock %}

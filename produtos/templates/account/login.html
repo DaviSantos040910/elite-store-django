@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% load account socialaccount %}
+
+{% block title %}{% trans "Entrar" %}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-16">
+    <div class="max-w-md mx-auto bg-white rounded-2xl shadow-xl overflow-hidden glass p-8">
+        <h2 class="text-3xl font-bold mb-6 text-center heading-elegant">
+            <i class="fas fa-sign-in-alt mr-2 text-rose-600"></i>{% trans "Entrar" %}
+        </h2>
+
+        {% if messages %}
+            <div class="mb-4">
+                {% for message in messages %}
+                    <div class="p-3 rounded-lg text-sm {% if message.tags == 'error' %}bg-red-100 text-red-700{% else %}bg-green-100 text-green-700{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form class="login space-y-4" method="POST" action="{% url 'account_login' %}">
+            {% csrf_token %}
+            {% if form.errors %}
+                <div class="p-3 bg-red-100 text-red-700 rounded-lg text-sm">
+                    <p class="font-bold">Por favor, corrija os erros abaixo:</p>
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+                {% if field.name != 'remember' %}
+                <div>
+                    <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
+                        {% if field.name == 'login' %}E-mail{% else %}Senha{% endif %}
+                    </label>
+                    <input type="{{ field.field.widget.input_type }}"
+                           name="{{ field.name }}"
+                           id="{{ field.id_for_label }}"
+                           class="form-input w-full rounded-lg border-gray-300 focus:border-rose-500 focus:ring-rose-500"
+                           {% if field.value %}value="{{ field.value }}"{% endif %}
+                           required>
+                    {% if field.errors %}
+                        <p class="text-red-500 text-xs mt-1">{{ field.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+            {% endfor %}
+
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <input type="checkbox" name="remember" id="id_remember" class="h-4 w-4 text-rose-600 focus:ring-rose-500 border-gray-300 rounded">
+                    <label for="id_remember" class="ml-2 block text-sm text-gray-900">
+                        Lembrar-me
+                    </label>
+                </div>
+                <a href="{% url 'account_reset_password' %}" class="text-sm font-medium text-rose-600 hover:text-rose-500">
+                    Esqueceu a senha?
+                </a>
+            </div>
+
+            <button type="submit" class="w-full btn-elegant py-3 text-lg font-medium rounded-lg shadow-lg transform hover:-translate-y-1 transition-all duration-300">
+                {% trans "Entrar" %}
+            </button>
+
+            {% if redirect_field_value %}
+                <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
+            {% endif %}
+        </form>
+
+        <div class="mt-6">
+            <div class="relative">
+                <div class="absolute inset-0 flex items-center">
+                    <div class="w-full border-t border-gray-300"></div>
+                </div>
+                <div class="relative flex justify-center text-sm">
+                    <span class="px-2 bg-white text-gray-500">Ou continue com</span>
+                </div>
+            </div>
+
+            <div class="mt-6 grid grid-cols-1 gap-3">
+                {% get_providers as socialaccount_providers %}
+                {% for provider in socialaccount_providers %}
+                    <a href="{% provider_login_url provider.id process='login' %}"
+                       class="w-full flex items-center justify-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 transition-colors duration-300">
+                        {% if provider.id == 'google' %}
+                            <i class="fab fa-google text-red-500 mr-2"></i>
+                        {% else %}
+                            <i class="fas fa-sign-in-alt mr-2"></i>
+                        {% endif %}
+                        {{ provider.name }}
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <p class="mt-6 text-center text-sm text-gray-600">
+            Não tem uma conta?
+            <a href="{% url 'account_signup' %}" class="font-medium text-rose-600 hover:text-rose-500">
+                Cadastre-se
+            </a>
+        </p>
+    </div>
+</div>
+{% endblock %}
