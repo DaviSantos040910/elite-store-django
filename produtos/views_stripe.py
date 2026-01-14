@@ -102,16 +102,24 @@ def checkout_success(request):
         # Verify with Stripe (optional but recommended)
         try:
             session = stripe.checkout.Session.retrieve(session_id)
-            if session.payment_status == 'paid':
-                order.status = 'processing'
-                order.save()
 
-                # Clear cart
+            # Security check: verify that the session belongs to this order
+            if session.client_reference_id != str(order.id):
+                 # Mismatch detected, redirect to home or error page
+                 return redirect('produtos:home')
+
+            if session.payment_status == 'paid':
+                # Only update and send email if not already processed (idempotency)
+                if order.status != 'processing':
+                    order.status = 'processing'
+                    order.save()
+
+                    # Send email
+                    send_order_confirmation_email(order)
+
+                # Clear cart (always clear if paid)
                 if 'cart' in request.session:
                     del request.session['cart']
-
-                # Send email
-                send_order_confirmation_email(order)
 
         except Exception as e:
             # Log error
@@ -149,9 +157,11 @@ def stripe_webhook(request):
         if order_id:
             try:
                 order = Order.objects.get(id=order_id)
-                order.status = 'processing'
-                order.save()
-                send_order_confirmation_email(order)
+                # Idempotency check
+                if order.status != 'processing':
+                    order.status = 'processing'
+                    order.save()
+                    send_order_confirmation_email(order)
             except Order.DoesNotExist:
                 pass
 

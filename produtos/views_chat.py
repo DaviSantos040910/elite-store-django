@@ -23,7 +23,6 @@ def get_product_context():
 
     return context
 
-@csrf_exempt
 @require_POST
 def chat_api(request):
     try:
