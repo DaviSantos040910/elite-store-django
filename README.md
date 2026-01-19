@@ -1,98 +1,68 @@
 # 💎 Élite Store - Premium E-commerce Django
 
-Um sistema completo de e-commerce premium desenvolvido com Django e Tailwind CSS, com design sofisticado inspirado em glass morphism e experiência de usuário de alta qualidade.
+Um sistema completo de e-commerce premium desenvolvido com Django e Tailwind CSS, com design sofisticado, funcionalidades modernas e integrações profissionais.
 
-## ✨ Funcionalidades
+## ✨ Novas Funcionalidades (Refatoração Recente)
+
+### 💳 Pagamentos com Stripe
+- Integração completa com **Stripe Checkout**.
+- Pagamentos seguros e modernos.
+- Webhooks configurados para atualização automática do status do pedido.
+- Captura de detalhes do cliente (endereço, telefone) diretamente do checkout.
+
+### 🤖 Chat com IA (Gemini)
+- Assistente virtual integrado powered by **Google Gemini AI**.
+- Contexto dos produtos da loja: a IA conhece o catálogo e pode responder dúvidas técnicas e comerciais.
+- Widget de chat moderno e flutuante em todas as páginas.
+
+### 🔐 Autenticação Social
+- Login e Cadastro com **Google** (via `django-allauth`).
+- Sistema robusto de autenticação de usuários.
+- Páginas de login e cadastro customizadas.
+
+### 📧 E-mails Transacionais (SendGrid)
+- Envio automático de e-mails de confirmação de pedido.
+- Templates HTML profissionais para e-mails.
+- Integração via API do **SendGrid**.
+
+---
+
+## ✨ Funcionalidades Principais
 
 ### 🏠 Homepage
 - Banner promocional responsivo
 - Seção de categorias com ícones
-- Carrossel de produtos em destaque (até 8 itens)
-- Seção de recursos (entrega, segurança, suporte)
+- Carrossel de produtos em destaque
+- Chat Widget integrado
 
 ### 🛍️ Produtos
-- Listagem com filtros avançados (categoria, marca, faixa de preço, busca)
-- Página de detalhes com imagem grande, descrição e botões de ação
-- Sistema de favoritos com ícone de coração
-- Carrinho de compras baseado em sessão
-- Checkout completo com formulário de dados pessoais
-
-### 👤 Usuários
-- Sistema de autenticação (login, cadastro, logout)
-- Página de perfil com histórico de pedidos
-- Lista de favoritos (/favoritos/)
-- Integração com django.contrib.auth
+- Listagem com filtros avançados
+- Página de detalhes rica em informações
+- Sistema de favoritos
+- Carrinho de compras persistente na sessão
 
 ### 🛒 E-commerce
-- Carrinho com atualização de quantidades
-- Checkout com múltiplas formas de pagamento (PIX, Cartão, Boleto)
-- Página de sucesso com detalhes do pedido
-- Sistema de pedidos completo
-
-### 🎨 Design
-- Interface responsiva com Tailwind CSS
-- Design mobile-first
-- Navegação fixa com menu hamburger
-- Animações suaves e transições
-- Inspirado no design da C&A
+- Carrinho dinâmico
+- **Checkout Integrado ao Stripe**
+- Página de sucesso com detalhes do pedido e confirmação por e-mail
+- Histórico de pedidos no perfil do usuário
 
 ## 🛠️ Tecnologias
 
 - **Backend**: Django 5.2.4
-- **Frontend**: Tailwind CSS, Font Awesome, Google Fonts
-- **Banco de Dados**: SQLite (desenvolvimento) / PostgreSQL (produção)
-- **Containerização**: Docker & Docker Compose
-- **Deploy**: Preparado para Railway
-- **Hot Reload**: django-browser-reload
-
-## 📋 Modelos
-
-### Category
-- `name`: Nome da categoria
-- `slug`: URL amigável
-
-### Brand
-- `name`: Nome da marca
-- `slug`: URL amigável
-
-### Product
-- `name`: Nome do produto
-- `slug`: URL amigável
-- `image`: Imagem do produto
-- `description`: Descrição
-- `price`: Preço
-- `category`: Categoria (FK)
-- `brand`: Marca (FK)
-- `featured`: Produto em destaque
-- `active`: Produto ativo
-- `created_at`: Data de criação
-
-### Order
-- `name`: Nome do cliente
-- `email`: E-mail
-- `phone`: Telefone
-- `address`: Endereço
-- `payment_method`: Método de pagamento
-- `date`: Data do pedido
-- `total`: Total
-- `user`: Usuário (opcional, FK)
-- `status`: Status do pedido
-
-### OrderItem
-- `order`: Pedido (FK)
-- `product`: Produto (FK)
-- `quantity`: Quantidade
-- `price`: Preço
-
-### Favorite
-- `product`: Produto (FK)
-- `user`: Usuário (FK)
+- **Frontend**: Tailwind CSS (Build process via npm), Font Awesome
+- **Banco de Dados**: SQLite (dev) / PostgreSQL (prod)
+- **Pagamentos**: Stripe API
+- **AI**: Google Generative AI (Gemini)
+- **E-mail**: SendGrid API
+- **Auth**: Django Allauth (Google OAuth2)
 
 ## 🚀 Instalação e Execução
 
 ### Pré-requisitos
 - Python 3.11+
 - Git
+- Node.js & npm (para build do CSS)
 
 ### 1. Clone o repositório
 ```bash
@@ -103,174 +73,84 @@ cd loja_virtual
 ### 2. Crie o ambiente virtual
 ```bash
 python -m venv venv
-```
-
-### 3. Ative o ambiente virtual
-```bash
 # Windows
 .\venv\Scripts\activate
-
 # Linux/Mac
 source venv/bin/activate
 ```
 
-### 4. Instale as dependências
+### 3. Instale as dependências
 ```bash
 pip install -r requirements.txt
 ```
 
-### 5. Configure as variáveis de ambiente
-Crie um arquivo `.env` na raiz do projeto:
+### 4. Configure as Variáveis de Ambiente
+Crie um arquivo `.env` na raiz do projeto e configure as chaves das APIs. Você precisará de contas no Stripe, Google Cloud (para Gemini e OAuth), e SendGrid.
+
 ```env
 DEBUG=True
 SECRET_KEY=sua-chave-secreta-aqui
 DATABASE_URL=sqlite:///db.sqlite3
 ALLOWED_HOSTS=localhost,127.0.0.1,0.0.0.0
+
+# Stripe Configuration
+STRIPE_PUBLIC_KEY=pk_test_...
+STRIPE_SECRET_KEY=sk_test_...
+STRIPE_WEBHOOK_SECRET=whsec_...
+
+# Google Gemini AI
+GOOGLE_API_KEY=AIzaSy...
+
+# SendGrid Email
+SENDGRID_API_KEY=SG....
+FROM_EMAIL=seu-email@dominio.com
+
+# Google OAuth (Opcional se usar apenas login local)
+# Configurado via Django Admin > Social Applications, mas keys podem ser necessárias dependendo do setup
 ```
 
-### 6. Execute as migrações
+### 5. Setup do Banco de Dados
 ```bash
 python manage.py migrate
 ```
 
-### 7. Crie um superusuário
+### 6. Crie um Superusuário
 ```bash
 python manage.py createsuperuser
 ```
 
-### 8. Execute o servidor
+### 7. Build do Frontend (Tailwind CSS)
+Para gerar o arquivo CSS final com as classes utilizadas:
+```bash
+npm install
+npm run build-css-prod
+```
+
+### 8. Colete Arquivos Estáticos
+```bash
+python manage.py collectstatic --noinput
+```
+
+### 9. Execute o Servidor
 ```bash
 python manage.py runserver
 ```
 
 Acesse: http://127.0.0.1:8000
 
-## 🐳 Docker
-
-### Desenvolvimento com Docker Compose
-```bash
-docker-compose up --build
-```
-
-### Build para produção
-```bash
-docker build -t loja-virtual .
-docker run -p 8000:8000 loja-virtual
-```
-
-## 🌐 Deploy no Railway
-
-1. Conecte seu repositório ao Railway
-2. Configure as variáveis de ambiente:
-   - `DEBUG=False`
-   - `SECRET_KEY=sua-chave-secreta-segura`
-   - `DATABASE_URL=postgresql://...` (Railway fornece automaticamente)
-   - `ALLOWED_HOSTS=*.railway.app,seu-dominio.com`
-
-3. O Railway detectará automaticamente o Dockerfile e fará o deploy
-
-## 📱 Páginas Implementadas
-
-- `/` - Homepage
-- `/produtos/` - Listagem de produtos
-- `/produto/<slug>/` - Detalhes do produto
-- `/carrinho/` - Carrinho de compras
-- `/checkout/` - Finalizar compra
-- `/pedido-sucesso/<id>/` - Página de sucesso
-- `/perfil/` - Perfil do usuário
-- `/favoritos/` - Lista de favoritos
-- `/login/` - Login
-- `/cadastro/` - Cadastro
-- `/logout/` - Logout
-- `/admin/` - Painel administrativo
-
-## 🎯 Funcionalidades Principais
-
-### Carrinho de Compras
-- Baseado em sessão (não requer login)
-- Adicionar/remover produtos
-- Atualizar quantidades
-- Cálculo automático de totais
-
-### Sistema de Favoritos
-- Requer autenticação
-- Adicionar/remover com AJAX
-- Página dedicada para gerenciar favoritos
-
-### Filtros de Produtos
-- Por categoria
-- Por marca
-- Por faixa de preço
-- Busca por nome/descrição
-- Paginação
-
-### Checkout
-- Formulário completo de dados
-- Múltiplas formas de pagamento
-- Validação de dados
-- Criação automática de pedidos
-
-## 🔧 Configurações
-
-### Static Files
-- Configurado com WhiteNoise para servir arquivos estáticos
-- Tailwind CSS customizado
-- Font Awesome para ícones
-
-### Media Files
-- Upload de imagens de produtos
-- Configurado para desenvolvimento e produção
-
-### Banco de Dados
-- SQLite para desenvolvimento
-- PostgreSQL para produção
-- Migrações automáticas
-
-## 🎨 Personalização
-
-### Tailwind CSS
-O arquivo `static/css/output.css` contém classes customizadas:
-- `.btn-primary` - Botão primário
-- `.btn-secondary` - Botão secundário
-- `.card` - Card de produto
-- `.input-field` - Campo de formulário
-- `.nav-link` - Link de navegação
-
-### Cores
-- Primária: Azul (#2563eb)
-- Secundária: Cinza
-- Sucesso: Verde
-- Erro: Vermelho
-- Aviso: Amarelo
-
-## 📋 TODO / Melhorias Futuras
-
-- [ ] Sistema de avaliações de produtos
-- [ ] Cupons de desconto
-- [ ] Cálculo de frete
-- [ ] Integração com gateway de pagamento
-- [ ] Sistema de notificações
-- [ ] Relatórios de vendas
-- [ ] API REST
-- [ ] PWA (Progressive Web App)
-- [ ] Testes automatizados
+## 🔧 Configuração do Webhook Stripe (Desenvolvimento)
+Para testar os webhooks localmente:
+1. Instale o Stripe CLI.
+2. Login: `stripe login`
+3. Forward: `stripe listen --forward-to localhost:8000/stripe/webhook/`
+4. Copie o segredo de assinatura (`whsec_...`) para o seu `.env` na variável `STRIPE_WEBHOOK_SECRET`.
 
 ## 🤝 Contribuição
-
 1. Fork o projeto
-2. Crie uma branch para sua feature (`git checkout -b feature/AmazingFeature`)
-3. Commit suas mudanças (`git commit -m 'Add some AmazingFeature'`)
-4. Push para a branch (`git push origin feature/AmazingFeature`)
+2. Crie uma branch (`git checkout -b feature/NovaFeature`)
+3. Commit suas mudanças (`git commit -m 'Adiciona NovaFeature'`)
+4. Push para a branch (`git push origin feature/NovaFeature`)
 5. Abra um Pull Request
 
 ## 📄 Licença
-
-Este projeto está sob a licença MIT. Veja o arquivo `LICENSE` para mais detalhes.
-
-## 📞 Suporte
-
-Para suporte, envie um email para contato@lojavirtual.com ou abra uma issue no GitHub.
-
----
-
-Desenvolvido com ❤️ usando Django e Tailwind CSS
+Este projeto está sob a licença MIT.
